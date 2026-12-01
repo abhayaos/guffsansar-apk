@@ -1,0 +1,13 @@
+# Native splash screen (shown by Android/iOS/Web before Flutter loads)
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#000000"
+  color_dark: "#000000"
+  image: assets/splash.png
+  android: true
+  ios: false
+  web: true
+  android_12:
+    color: "#000000"
+    color_dark: "#000000"
+    image: assets/splash.png

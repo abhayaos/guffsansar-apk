@@ -1,0 +1,16 @@
+# Configuration for flutter_launcher_icons
+# Regenerate icons with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: icon.png
+
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: icon.png
+  adaptive_icon_foreground_inset: 16
+
+  web:
+    generate: true
+    image_path: icon.png
+    background_color: "#FFFFFF"
+    theme_color: "#FFFFFF"

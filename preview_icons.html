@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Icon preview: crop vs pad</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; background:#1e1e1e; color:#eee; margin:0; padding:24px; }
+  h1 { font-size: 20px; margin-top:0; }
+  .row { display:flex; gap:32px; flex-wrap:wrap; }
+  .card { background:#2b2b2b; border-radius:12px; padding:16px; text-align:center; }
+  .card img { width:256px; height:256px; border-radius:24px; display:block; margin-bottom:12px; }
+  .small img { width:64px; height:64px; border-radius:14px; }
+  .card h2 { font-size:15px; margin:0 0 6px; }
+  .card p { font-size:13px; color:#aaa; margin:0; }
+  .sizes { display:flex; gap:16px; align-items:flex-end; margin-top:24px; }
+</style>
+</head>
+<body>
+<h1>App icon — pick a style</h1>
+<div class="row">
+  <div class="card">
+    <img src="preview_crop.png" alt="crop">
+    <h2>A: Center-crop</h2>
+    <p>Image zoomed to fill the square, top/bottom trimmed.<br>Full-bleed, no background visible.</p>
+  </div>
+  <div class="card">
+    <img src="preview_pad.png" alt="pad">
+    <h2>B: Pad with white</h2>
+    <p>Whole image fitted inside the square,<br>white bars on the sides.</p>
+  </div>
+</div>
+<div class="sizes">
+  <div class="card small"><img src="preview_crop.png" alt="crop small"><h2>512 px</h2></div>
+  <div class="card small"><img src="preview_pad.png" alt="pad small"><h2>512 px</h2></div>
+</div>
+</body>
+</html>
