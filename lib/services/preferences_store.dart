@@ -19,7 +19,6 @@ class PreferencesStore extends ChangeNotifier {
 
   bool _notifications = true;
   bool _hideMature = true;
-  bool _compactFeed = false;
 
   /// Test hook: resolves the directory to persist into. When null, the
   /// platform `path_provider` is used; when it yields null, memory-only.
@@ -28,11 +27,9 @@ class PreferencesStore extends ChangeNotifier {
 
   bool get notifications => _notifications;
   bool get hideMature => _hideMature;
-  bool get compactFeed => _compactFeed;
 
   void setNotifications(bool v) => _set(() => _notifications = v);
   void setHideMature(bool v) => _set(() => _hideMature = v);
-  void setCompactFeed(bool v) => _set(() => _compactFeed = v);
 
   void _set(void Function() apply) {
     apply();
@@ -54,7 +51,6 @@ class PreferencesStore extends ChangeNotifier {
       if (map is! Map) return;
       _notifications = map['notifications'] is bool ? map['notifications'] as bool : _notifications;
       _hideMature = map['hideMature'] is bool ? map['hideMature'] as bool : _hideMature;
-      _compactFeed = map['compactFeed'] is bool ? map['compactFeed'] as bool : _compactFeed;
       notifyListeners();
     } catch (_) {
       // Corrupt/missing storage simply keeps defaults.
@@ -75,7 +71,6 @@ class PreferencesStore extends ChangeNotifier {
         jsonEncode({
           'notifications': _notifications,
           'hideMature': _hideMature,
-          'compactFeed': _compactFeed,
         }),
         flush: true,
       );

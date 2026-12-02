@@ -17,7 +17,7 @@ class DeepLinkService {
   static final DeepLinkService instance = DeepLinkService._();
 
   /// Must match `MainActivity.kt`.
-  static const MethodChannel channel = MethodChannel('com.guffsansar.app/deeplink');
+  static const MethodChannel channel = MethodChannel('np.guffsansar.com/deeplink');
 
   final StreamController<String> _links = StreamController<String>.broadcast();
   String? _initialLink;

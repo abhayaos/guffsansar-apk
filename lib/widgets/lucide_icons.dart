@@ -159,3 +159,227 @@ class UserIcon extends StatelessWidget {
   Widget build(BuildContext context) =>
       StrokeIcon(path: path, size: size, color: color);
 }
+
+/// Lucide `chevron-right`.
+class ChevronRightIcon extends StatelessWidget {
+  const ChevronRightIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(9, 18)
+    ..lineTo(15, 12)
+    ..lineTo(9, 6);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `bell`.
+class BellIcon extends StatelessWidget {
+  const BellIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(6, 8)
+    ..arcToPoint(const Offset(18, 8), radius: const Radius.circular(6))
+    ..lineTo(18, 13)
+    ..arcToPoint(const Offset(19, 14), radius: const Radius.circular(1))
+    ..lineTo(20, 14)
+    ..lineTo(4, 14)
+    ..lineTo(5, 13)
+    ..arcToPoint(const Offset(6, 12), radius: const Radius.circular(1))
+    ..close()
+    ..moveTo(10, 18)
+    ..arcToPoint(const Offset(14, 18), radius: const Radius.circular(2));
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `eye-off`.
+class EyeOffIcon extends StatelessWidget {
+  const EyeOffIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(2, 2)
+    ..lineTo(22, 22)
+    ..moveTo(6.7, 6.7)
+    ..arcToPoint(const Offset(4, 10), radius: const Radius.circular(9.9))
+    ..moveTo(9.9, 4.2)
+    ..arcToPoint(const Offset(12, 4), radius: const Radius.circular(10))
+    ..moveTo(14.1, 4.2)
+    ..arcToPoint(const Offset(20, 10), radius: const Radius.circular(9.9))
+    ..moveTo(10.7, 10.7)
+    ..arcToPoint(const Offset(9, 12), radius: const Radius.circular(2))
+    ..moveTo(14.1, 14.1)
+    ..arcToPoint(const Offset(10.7, 10.7), radius: const Radius.circular(2))
+    ..moveTo(17.3, 17.3)
+    ..arcToPoint(const Offset(12, 20), radius: const Radius.circular(10))
+    ..moveTo(9.9, 19.8)
+    ..arcToPoint(const Offset(4, 14), radius: const Radius.circular(9.9));
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `list`.
+class ListIcon extends StatelessWidget {
+  const ListIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(3, 6)
+    ..lineTo(3.01, 6)
+    ..moveTo(8, 6)
+    ..lineTo(21, 6)
+    ..moveTo(3, 12)
+    ..lineTo(3.01, 12)
+    ..moveTo(8, 12)
+    ..lineTo(21, 12)
+    ..moveTo(3, 18)
+    ..lineTo(3.01, 18)
+    ..moveTo(8, 18)
+    ..lineTo(21, 18);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `shield`.
+class ShieldIcon extends StatelessWidget {
+  const ShieldIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(12, 22)
+    ..lineTo(12, 22)
+    ..moveTo(20, 13)
+    ..lineTo(20, 5)
+    ..arcToPoint(const Offset(18, 3), radius: const Radius.circular(2))
+    ..lineTo(12, 2)
+    ..lineTo(6, 3)
+    ..arcToPoint(const Offset(4, 5), radius: const Radius.circular(2))
+    ..lineTo(4, 13)
+    ..cubicTo(4, 17.4, 7.8, 20.4, 12, 22)
+    ..cubicTo(16.2, 20.4, 20, 17.4, 20, 13)
+    ..close();
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `lock`.
+class LockIcon extends StatelessWidget {
+  const LockIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..addRRect(RRect.fromLTRBR(4, 11, 20, 21, const Radius.circular(2)))
+    ..moveTo(8, 11)
+    ..lineTo(8, 7)
+    ..arcToPoint(const Offset(16, 7), radius: const Radius.circular(4))
+    ..lineTo(16, 11);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `help-circle`.
+class HelpCircleIcon extends StatelessWidget {
+  const HelpCircleIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..addOval(const Rect.fromLTWH(2, 2, 20, 20))
+    ..moveTo(9, 9)
+    ..arcToPoint(const Offset(12, 8), radius: const Radius.circular(1))
+    ..arcToPoint(const Offset(10, 11), radius: const Radius.circular(2))
+    ..lineTo(10, 12)
+    ..arcToPoint(const Offset(12, 14), radius: const Radius.circular(1))
+    ..moveTo(12, 17)
+    ..lineTo(12.01, 17);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `info`.
+class InfoIcon extends StatelessWidget {
+  const InfoIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..addOval(const Rect.fromLTWH(2, 2, 20, 20))
+    ..moveTo(12, 11)
+    ..lineTo(12, 16)
+    ..moveTo(12, 8)
+    ..lineTo(12.01, 8);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `save`.
+class SaveIcon extends StatelessWidget {
+  const SaveIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(5, 21)
+    ..lineTo(19, 21)
+    ..arcToPoint(const Offset(21, 19), radius: const Radius.circular(2))
+    ..lineTo(21, 5)
+    ..lineTo(15, 3)
+    ..lineTo(9, 3)
+    ..lineTo(5, 5)
+    ..arcToPoint(const Offset(3, 7), radius: const Radius.circular(2))
+    ..lineTo(3, 19)
+    ..arcToPoint(const Offset(5, 21), radius: const Radius.circular(2))
+    ..close()
+    ..moveTo(17, 21)
+    ..lineTo(17, 13)
+    ..lineTo(7, 13)
+    ..lineTo(7, 21)
+    ..moveTo(7, 3)
+    ..lineTo(7, 8)
+    ..lineTo(15, 8)
+    ..lineTo(15, 3);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}
+
+/// Lucide `check`.
+class CheckIcon extends StatelessWidget {
+  const CheckIcon({required this.size, required this.color, super.key});
+
+  final double size;
+  final Color color;
+
+  static final Path path = Path()
+    ..moveTo(20, 6)
+    ..lineTo(9, 17)
+    ..lineTo(4, 12);
+
+  @override
+  Widget build(BuildContext context) => StrokeIcon(path: path, size: size, color: color);
+}

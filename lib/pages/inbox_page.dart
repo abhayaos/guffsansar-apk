@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/app_notification.dart';
 import '../services/api_service.dart';
+import '../util/app_theme.dart';
 import '../util/timeago.dart';
+import '../widgets/nav_icons.dart';
 import '../widgets/user_avatar.dart';
 import 'confession_detail_page.dart';
 import 'settings_page.dart';
@@ -33,14 +35,15 @@ class _InboxPageState extends State<InboxPage> {
 
   void _snack(String message) {
     if (!mounted) return;
+    final scheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF1E2530),
+          backgroundColor: scheme.surfaceContainerHighest,
           content: Text(
             message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: scheme.onSurface, fontSize: 13),
           ),
         ),
       );
@@ -104,6 +107,10 @@ class _InboxPageState extends State<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Theme-adaptive (light + dark); nothing hard-codes black/white.
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = scheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.6);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -117,7 +124,7 @@ class _InboxPageState extends State<InboxPage> {
                 onPressed: () => Scaffold.of(context).openDrawer(),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                icon: const Icon(Icons.menu, color: Colors.white, size: 26),
+                icon: NavSvgIcon(svg: kHamburgerSvg, size: 26, color: onSurface),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -125,8 +132,8 @@ class _InboxPageState extends State<InboxPage> {
                   _unread > 0 ? 'Activity ($_unread)' : 'Activity',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: onSurface,
                     fontSize: 19,
                     fontWeight: FontWeight.w700,
                   ),
@@ -139,9 +146,9 @@ class _InboxPageState extends State<InboxPage> {
                 ).push(MaterialPageRoute(builder: (_) => const SettingsPage())),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                icon: const Icon(
+                icon: Icon(
                   Icons.more_vert,
-                  color: Color(0xFFB7BFC9),
+                  color: muted,
                   size: 22,
                 ),
               ),
@@ -150,9 +157,9 @@ class _InboxPageState extends State<InboxPage> {
                 onPressed: _markAll,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                icon: const Icon(
+                icon: Icon(
                   Icons.mark_email_read_outlined,
-                  color: Color(0xFFB7BFC9),
+                  color: muted,
                   size: 22,
                 ),
               ),
@@ -161,9 +168,9 @@ class _InboxPageState extends State<InboxPage> {
         ),
         // Notifications / Chats tabs with underline indicator.
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: Color(0xFF2A2A2A), width: 1),
+              bottom: BorderSide(color: scheme.outlineVariant, width: 1),
             ),
           ),
           child: Row(
@@ -181,9 +188,7 @@ class _InboxPageState extends State<InboxPage> {
                           Text(
                             _tabs[i],
                             style: TextStyle(
-                              color: _tab == i
-                                  ? Colors.white
-                                  : const Color(0xFF8E8E93),
+                              color: _tab == i ? onSurface : muted,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -192,9 +197,7 @@ class _InboxPageState extends State<InboxPage> {
                           Container(
                             height: 3,
                             decoration: BoxDecoration(
-                              color: _tab == i
-                                  ? Colors.white
-                                  : Colors.transparent,
+                              color: _tab == i ? onSurface : Colors.transparent,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),
@@ -208,8 +211,8 @@ class _InboxPageState extends State<InboxPage> {
         ),
         Expanded(
           child: RefreshIndicator(
-            color: const Color(0xFFF26A1B),
-            backgroundColor: const Color(0xFF141C2B),
+            color: AppTheme.accent,
+            backgroundColor: scheme.surface,
             onRefresh: _reload,
             child: _tab == 0 ? _notifications() : const _ChatsTab(),
           ),
@@ -223,11 +226,12 @@ class _InboxPageState extends State<InboxPage> {
       return const Center(
         child: CircularProgressIndicator(
           strokeWidth: 2.4,
-          color: Color(0xFFF26A1B),
+          color: AppTheme.accent,
         ),
       );
     }
     if (_error != null || _items.isEmpty) {
+      final scheme = Theme.of(context).colorScheme;
       return LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -243,7 +247,7 @@ class _InboxPageState extends State<InboxPage> {
                       _error == null
                           ? Icons.notifications_none
                           : Icons.wifi_off,
-                      color: const Color(0xFF8E8E93),
+                      color: scheme.onSurface.withValues(alpha: 0.6),
                       size: 44,
                     ),
                     const SizedBox(height: 12),
@@ -251,8 +255,8 @@ class _InboxPageState extends State<InboxPage> {
                       _error == null
                           ? 'No notifications yet'
                           : "Couldn't load activity",
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: scheme.onSurface,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -262,8 +266,8 @@ class _InboxPageState extends State<InboxPage> {
                       _error ??
                           'Pull down to refresh — likes and replies land here.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFF6B7280),
+                      style: TextStyle(
+                        color: scheme.onSurface.withValues(alpha: 0.55),
                         fontSize: 13,
                         height: 1.4,
                       ),
@@ -295,7 +299,7 @@ class _InboxPageState extends State<InboxPage> {
                     child: Text(
                       'Mark all as read',
                       style: TextStyle(
-                        color: Color(0xFFF26A1B),
+                        color: AppTheme.accent,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -320,11 +324,14 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onTap(item),
       child: Container(
-        color: item.read ? Colors.transparent : const Color(0x10F26A1B),
+        color: item.read
+            ? Colors.transparent
+            : AppTheme.accent.withValues(alpha: 0.06),
         padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,8 +349,8 @@ class _NotificationTile extends StatelessWidget {
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: scheme.onSurface,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -353,8 +360,8 @@ class _NotificationTile extends StatelessWidget {
                     item.summary,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFB7BFC9),
+                    style: TextStyle(
+                      color: scheme.onSurface.withValues(alpha: 0.6),
                       fontSize: 13,
                     ),
                   ),
@@ -364,7 +371,10 @@ class _NotificationTile extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               timeAgo(item.createdAt),
-              style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11),
+              style: TextStyle(
+                color: scheme.onSurface.withValues(alpha: 0.5),
+                fontSize: 11,
+              ),
             ),
           ],
         ),
@@ -379,34 +389,38 @@ class _ChatsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: const Center(
+          child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.chat_bubble_outline,
-                  color: Color(0xFF8E8E93),
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                   size: 48,
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
                   'No chats yet',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: scheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Text(
                   'Conversations you start will show up here',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                  style: TextStyle(
+                    color: scheme.onSurface.withValues(alpha: 0.55),
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),

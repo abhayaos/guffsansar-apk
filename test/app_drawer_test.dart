@@ -32,9 +32,7 @@ void main() {
     await tester.pumpWidget(_harness(key, (_) {}));
     await _open(tester, key);
 
-    expect(find.text('Guff Sansar'), findsOneWidget);
     for (final title in [
-      'Guff Pro',
       'Resources',
       'Your Communities',
       'Viral now',
@@ -51,6 +49,7 @@ void main() {
         reason: '$title is in the drawer',
       );
     }
+    expect(find.text('Guff Sansar Pro'), findsNWidgets(2));
     expect(find.textContaining('Reddit'), findsNothing);
     expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
   });

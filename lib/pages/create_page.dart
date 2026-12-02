@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/api_service.dart';
+import '../util/app_theme.dart';
 
 /// Create tab: working post composer — pick a community, write a post and
 /// send it to the backend. The formatting toolbar inserts markup into the
@@ -54,14 +55,15 @@ class _CreatePageState extends State<CreatePage> {
 
   void _snack(String message) {
     if (!mounted) return;
+    final scheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF1E2530),
+          backgroundColor: scheme.surfaceContainerHighest,
           content: Text(
             message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: scheme.onSurface, fontSize: 13),
           ),
         ),
       );
@@ -107,9 +109,10 @@ class _CreatePageState extends State<CreatePage> {
     final options = _communities.isEmpty
         ? const <String>['guffsansar']
         : _communities;
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF141C2B),
+      backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -120,10 +123,10 @@ class _CreatePageState extends State<CreatePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Post to',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: scheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -197,6 +200,10 @@ class _CreatePageState extends State<CreatePage> {
   @override
   Widget build(BuildContext context) {
     final canPost = _hasTitle && !_posting;
+    // Theme-adaptive (light + dark); nothing hard-codes black/white.
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = scheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.55);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,12 +220,9 @@ class _CreatePageState extends State<CreatePage> {
                   height: 42,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF3D4654),
-                      width: 1.5,
-                    ),
+                    color: scheme.surfaceContainerHighest,
                   ),
-                  child: const Icon(Icons.close, color: Colors.white, size: 22),
+                  child: Icon(Icons.close, color: onSurface, size: 22),
                 ),
               ),
               const SizedBox(width: 10),
@@ -229,12 +233,8 @@ class _CreatePageState extends State<CreatePage> {
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.black,
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: const Color(0xFF3D4654),
-                        width: 1.5,
-                      ),
                     ),
                     child: Row(
                       children: [
@@ -244,17 +244,17 @@ class _CreatePageState extends State<CreatePage> {
                                 ? 'Select a community'
                                 : 'r/$_community',
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: onSurface,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(
+                        Icon(
                           Icons.unfold_more,
-                          color: Colors.white,
+                          color: onSurface,
                           size: 20,
                         ),
                       ],
@@ -272,14 +272,14 @@ class _CreatePageState extends State<CreatePage> {
                   ),
                   decoration: BoxDecoration(
                     color: canPost
-                        ? const Color(0xFF2F6FED)
-                        : const Color(0xFF1E2530),
+                        ? AppTheme.redditOrange
+                        : scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Text(
                     _posting ? 'Posting…' : 'Post',
                     style: TextStyle(
-                      color: canPost ? Colors.white : const Color(0xFF5C6B7A),
+                      color: canPost ? Colors.white : muted,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -294,17 +294,20 @@ class _CreatePageState extends State<CreatePage> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: TextField(
             controller: _titleController,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: onSurface,
               fontSize: 19,
               fontWeight: FontWeight.w600,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
               hintText: 'Title',
               hintStyle: TextStyle(
-                color: Color(0xFF7B8FA3),
+                color: muted,
                 fontSize: 19,
                 fontWeight: FontWeight.w600,
               ),
@@ -321,11 +324,14 @@ class _CreatePageState extends State<CreatePage> {
               expands: true,
               minLines: null,
               textAlignVertical: TextAlignVertical.top,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              decoration: const InputDecoration(
+              style: TextStyle(color: onSurface, fontSize: 14),
+              decoration: InputDecoration(
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
                 hintText: 'body text (optional)',
-                hintStyle: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                hintStyle: TextStyle(color: muted, fontSize: 14),
               ),
             ),
           ),
@@ -347,25 +353,25 @@ class _CreatePageState extends State<CreatePage> {
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF141C2B),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Icon(
                           Icons.lightbulb_outline,
-                          color: Colors.white,
+                          color: onSurface,
                           size: 22,
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             'Asking community questions and sharing interesting videos related to your community',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: onSurface,
                               fontSize: 13,
                               height: 1.35,
                             ),
@@ -383,12 +389,12 @@ class _CreatePageState extends State<CreatePage> {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141C2B),
+                    color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.north_east,
-                    color: Colors.white,
+                    color: onSurface,
                     size: 24,
                   ),
                 ),
@@ -455,18 +461,21 @@ class _CommunityOption extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.group_outlined, color: Color(0xFFB7BFC9)),
-    title: Text(
-      label,
-      style: TextStyle(
-        color: selected ? const Color(0xFFF26A1B) : Colors.white,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      leading: Icon(Icons.group_outlined, color: scheme.onSurface.withValues(alpha: 0.6)),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: selected ? AppTheme.accent : scheme.onSurface,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
-    ),
-    onTap: onTap,
-  );
+      onTap: onTap,
+    );
+  }
 }
 
 class _ToolIcon extends StatelessWidget {
@@ -484,7 +493,7 @@ class _ToolIcon extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: tooltip,
     onPressed: onTap,
-    icon: Icon(icon, color: const Color(0xFFB7BFC9), size: 24),
+    icon: Icon(icon, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), size: 24),
   );
 }
 
@@ -507,7 +516,7 @@ class _ToolText extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          color: const Color(0xFFB7BFC9),
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7),
           fontSize: 16,
           fontStyle: italic ? FontStyle.italic : FontStyle.normal,
           fontWeight: FontWeight.w700,

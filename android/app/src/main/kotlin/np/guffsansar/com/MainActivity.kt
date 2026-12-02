@@ -1,4 +1,4 @@
-package com.example.flutter_application_1
+package np.guffsansar.com
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
@@ -6,7 +6,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val channelName = "com.guffsansar.app/deeplink"
+    private val channelName = "np.guffsansar.com/deeplink"
     private var channel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

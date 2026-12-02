@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/api_service.dart';
+import 'nav_icons.dart';
 import 'user_avatar.dart';
 
 /// Bottom navigation: Home / Create / Inbox / You (Profile when signed out).
@@ -16,12 +17,6 @@ class BottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
 
-  static const _icons = [
-    Icons.home,
-    Icons.add,
-    Icons.notifications_none,
-    Icons.person,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +43,10 @@ class BottomNavBar extends StatelessWidget {
             NavItem(
               icon: i == 3 && signedIn
                   ? _AvatarIcon(name: name, active: i == selectedIndex, ringColor: activeColor)
-                  : Icon(
-                      _icons[i],
+                  : NavSvgIcon(
+                      svg: _navSvg(i),
+                      size: 26,
                       color: i == selectedIndex ? activeColor : inactiveColor,
-                      size: 28,
                     ),
               label: labels[i],
               active: i == selectedIndex,
@@ -64,6 +59,15 @@ class BottomNavBar extends StatelessWidget {
     );
   }
 }
+
+/// Which SVG for nav slot [i]: Home=house, Create=plus, Inbox=bell,
+/// You/Profile=person-outline-rounded (non-logged) / avatar (logged).
+String _navSvg(int i) => switch (i) {
+      1 => kCreateSvg,
+      2 => kBellSvg,
+      3 => kPersonSvg,
+      _ => kHomeSvg,
+    };
 
 /// Initial avatar with a ring when the tab is selected.
 class _AvatarIcon extends StatelessWidget {
@@ -119,8 +123,21 @@ class NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            icon,
-            const SizedBox(height: 5),
+            // Instagram-style active: rounded-square background that
+            // animates in on tap; icon stays theme-matched (and the rounded
+            // bg + active color together "fill" it). Flip `_activeBg` to
+            // `color` + invert icon color for a solid filled chip instead.
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: active ? color.withValues(alpha: 0.14) : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: icon,
+            ),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600),
@@ -131,3 +148,5 @@ class NavItem extends StatelessWidget {
     );
   }
 }
+
+

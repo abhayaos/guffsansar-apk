@@ -12,6 +12,9 @@ class AppTheme {
   /// Brand accent (orange) shared by light and dark.
   static const Color accent = Color(0xFFF26A1B);
 
+  /// Reddit-style orange used for primary action buttons.
+  static const Color redditOrange = Color(0xFFFF4500);
+
   /// Bundled typeface (Inter variable font, OFL). Falls back to system.
   static const String fontFamily = 'Inter';
 
@@ -30,7 +33,7 @@ class AppTheme {
   /// Secondary/gray used for subtitles in both modes.
   static const Color gray = Color(0xFF8E8E93);
 
-  // ── Light ────────────────────────────────────────────────────────────────
+  // â”€â”€ Light â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   static ThemeData light() {
     const onSurface = Color(0xFF111418);
@@ -49,7 +52,7 @@ class AppTheme {
     return _build(scheme, scaffoldBackground: lightSurface);
   }
 
-  // ── Dark ─────────────────────────────────────────────────────────────────
+  // â”€â”€ Dark â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   static ThemeData dark() {
     const onSurface = Color(0xFFF2F4F7);
@@ -68,7 +71,7 @@ class AppTheme {
     return _build(scheme, scaffoldBackground: darkSurface);
   }
 
-  // ── Shared ─────────────────────────────────────────────────────────────
+  // â”€â”€ Shared â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   static ThemeData _build(ColorScheme scheme, {required Color scaffoldBackground}) {
     final base = scheme.brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light();
@@ -133,18 +136,14 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerHighest,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: accent),
-        ),
+        // Reddit-style forms: no field outlines — a filled box is enough.
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
+        errorBorder: InputBorder.none,
+        focusedErrorBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: scheme.surface,
@@ -182,3 +181,5 @@ class AppTheme {
         );
   }
 }
+
+

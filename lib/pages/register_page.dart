@@ -4,6 +4,21 @@ import '../services/api_service.dart';
 import '../widgets/auth_fields.dart';
 import 'verify_otp_page.dart';
 
+/// Shown when the email is already registered to a verified account.
+const String kAccountAlreadyRegisteredMessage =
+    'Account already registered. Please log in.';
+
+/// `EMAIL_ALREADY_EXISTS` from the backend (code `EMAIL_ALREADY_EXISTS`,
+/// HTTP 409). Falls back to status/message matching for older backends.
+bool _isEmailAlreadyExists(ApiException e) {
+  if (e.code == 'EMAIL_ALREADY_EXISTS') return true;
+  if (e.statusCode == 409) return true;
+  final m = e.message.toLowerCase();
+  return m.contains('already registered') ||
+      m.contains('already exists') ||
+      m.contains('unable to create account');
+}
+
 /// Sign-up screen: name + email + password, then hands off to the OTP
 /// verification step (the backend only issues a session after that).
 class RegisterPage extends StatefulWidget {
@@ -54,7 +69,9 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = e.message;
+        _error = _isEmailAlreadyExists(e)
+            ? kAccountAlreadyRegisteredMessage
+            : e.message;
       });
     } catch (_) {
       if (!mounted) return;

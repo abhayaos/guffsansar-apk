@@ -5,6 +5,7 @@ import '../services/api_service.dart';
 import '../widgets/auth_fields.dart';
 import 'register_page.dart';
 import 'verify_otp_page.dart';
+import 'verify_two_factor_page.dart';
 
 /// Sign-in screen: email + password against the Guff backend.
 class LoginPage extends StatefulWidget {
@@ -44,12 +45,20 @@ class _LoginPageState extends State<LoginPage> {
       );
       if (!mounted) return;
       if (res['requires2FA'] == true) {
-        setState(() {
-          _loading = false;
-          _error =
-              'Two-step verification is not supported in the app yet — '
-              'finish signing in on the web.';
-        });
+        // Password alone isn't enough — no session yet. The 5-minute
+        // single-use challenge + a 6-digit authenticator code (or a backup
+        // code) on the next screen trades for the full session.
+        final challenge = res['challenge']?.toString() ?? '';
+        setState(() => _loading = false);
+        if (challenge.isEmpty) {
+          setState(() => _error = 'Something went wrong. Please try again.');
+          return;
+        }
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => VerifyTwoFactorPage(challenge: challenge),
+          ),
+        );
         return;
       }
       _goHome();
@@ -77,112 +86,6 @@ class _LoginPageState extends State<LoginPage> {
         _error = 'Something went wrong. Please try again.';
       });
     }
-  }
-
-  /// Small dialog that emails a password-reset link (generic-ok response,
-  /// same as the web app).
-  Future<void> _forgotPassword() async {
-    final controller = TextEditingController();
-    final email = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF141414),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Reset password',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white, fontSize: 15),
-          cursorColor: const Color(0xFFF26A1B),
-          decoration: InputDecoration(
-            hintText: 'you@example.com',
-            hintStyle: const TextStyle(color: Color(0xFF6E6E6E), fontSize: 15),
-            isDense: true,
-            filled: true,
-            fillColor: const Color(0xFF0D0D0D),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFF2F2F2F),
-                width: 1.5,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFF26A1B),
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(
-                color: Color(0xFF8E8E93),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text(
-              'Send link',
-              style: TextStyle(
-                color: Color(0xFFF26A1B),
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (email == null || !mounted) return;
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      _snack('Enter a valid email address');
-      return;
-    }
-    try {
-      await ApiService.instance.forgot(email: email);
-      if (!mounted) return;
-      _snack(
-        'If an account exists for that email, a reset link is on its way.',
-      );
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      _snack(e.message);
-    } catch (_) {
-      if (!mounted) return;
-      _snack('Something went wrong. Please try again.');
-    }
-  }
-
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: const Color(0xFF1A1A1A),
-          content: Text(
-            message,
-            style: const TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ),
-      );
   }
 
   void _goHome() {
@@ -283,17 +186,6 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 18),
                     AuthTextField(
                       label: 'Password',
-                      labelTrailing: GestureDetector(
-                        onTap: _loading ? null : _forgotPassword,
-                        child: const Text(
-                          'Forgot?',
-                          style: TextStyle(
-                            color: Color(0xFF9E9E9E),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
                       controller: _password,
                       hint: '••••••••',
                       obscure: true,

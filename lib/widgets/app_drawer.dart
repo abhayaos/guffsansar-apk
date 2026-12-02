@@ -5,7 +5,6 @@ import '../services/api_service.dart';
 import '../util/app_theme.dart';
 import '../util/logout.dart';
 import 'lucide_icons.dart';
-import 'user_avatar.dart';
 
 /// Left-hand navigation drawer, opened by the header's 3-line menu.
 ///
@@ -23,7 +22,7 @@ class AppDrawer extends StatefulWidget {
     super.key,
   });
 
-  /// Currently visible tab — highlighted in the list.
+  /// Currently visible tab Ã¢â‚¬â€ highlighted in the list.
   final int selectedIndex;
 
   /// Switches the shell to [index] after the drawer closes.
@@ -39,13 +38,16 @@ class AppDrawer extends StatefulWidget {
 class _AppDrawerState extends State<AppDrawer> {
   final List<String> _communities = [];
 
+  /// Communities opened from this drawer this session (most-recent first).
+  final List<String> _recentlyVisited = [];
+
   @override
   void initState() {
     super.initState();
     _loadCommunities();
   }
 
-  /// Top communities (the API sorts by member count) — the drawer shows a
+  /// Top communities (the API sorts by member count) Ã¢â‚¬â€ the drawer shows a
   /// few of them as "viral" shortcuts. Failure just leaves Custom Feeds.
   Future<void> _loadCommunities() async {
     try {
@@ -69,6 +71,15 @@ class _AppDrawerState extends State<AppDrawer> {
   void _go(BuildContext context, int index) {
     Navigator.pop(context); // close the drawer first
     widget.onSelect(index);
+  }
+
+  /// Open a community feed, recording it as recently visited (this session).
+  void _openCommunity(BuildContext context, String name) {
+    _recentlyVisited
+      ..remove(name)
+      ..insert(0, name);
+    Navigator.pop(context);
+    widget.onCommunity(name);
   }
 
   void _toggle(String key) => setState(() => _open[key] = !(_open[key] ?? false));
@@ -128,11 +139,6 @@ class _AppDrawerState extends State<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ApiService.instance.user;
-    final rawName = (user?['name'] as String?) ?? '';
-    final name = rawName.trim().isNotEmpty ? rawName.trim() : 'Guff User';
-    final username = (user?['username'] as String?) ?? 'guff_user';
-
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final onSurface = scheme.onSurface;
@@ -152,62 +158,28 @@ class _AppDrawerState extends State<AppDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Brand row.
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: const BoxDecoration(shape: BoxShape.circle, color: AppTheme.accent),
-                            child: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 16),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Guff Sansar',
-                            style: TextStyle(color: onSurface, fontSize: 16, fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Compact identity: avatar + name/handle.
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 2, 18, 12),
-                      child: Row(
-                        children: [
-                          UserAvatar(name: name, size: 36),
-                          const SizedBox(width: 11),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: onSurface, fontSize: 14, fontWeight: FontWeight.w700),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'u/$username',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: muted, fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Brand + profile-name/username header removed; go
+                    // straight into navigation.
+                    const SizedBox(height: 8),
                     const _Gap(),
 
-                    // Main navigation — top group, no heading.
+                    // Main navigation Ã¢â‚¬â€ top group, no heading.
                     _DrawerItem(
                       icon: navIcon(Icons.home_outlined, 0),
                       label: 'Home',
                       selected: selectedIndex == 0,
+                      onTap: () => _go(context, 0),
+                    ),
+                    // Reddit-style: Popular + Latest open Home (real Guff
+                    // Sansar feed ordering is chosen on Home; no fake data).
+                    _DrawerItem(
+                      icon: navIcon(Icons.local_fire_department_outlined, 0),
+                      label: 'Popular',
+                      onTap: () => _go(context, 0),
+                    ),
+                    _DrawerItem(
+                      icon: navIcon(Icons.schedule_outlined, 0),
+                      label: 'Latest',
                       onTap: () => _go(context, 0),
                     ),
                     _DrawerItem(
@@ -236,12 +208,13 @@ class _AppDrawerState extends State<AppDrawer> {
                       ),
                     ),
 
-                    // Reddit's sections, renamed for Guff.
-                    _section(context, 'guffPro', 'Guff Pro', [
+                    // Reddit's sections, renamed for Guff Sansar.
+                    _section(context, 'guffPro', 'Guff Sansar Pro', [
                       _infoRow(
                         context,
                         icon: Icon(Icons.auto_awesome_outlined, color: muted, size: 24),
                         label: 'Try Guff Pro',
+                        subtitle: 'Guff Sansar Pro',
                       ),
                     ]),
                     _section(context, 'resources', 'Resources', [
@@ -265,8 +238,24 @@ class _AppDrawerState extends State<AppDrawer> {
                       ),
                     ]),
                     _section(context, 'communities', 'Your Communities', [
+                      // Discover / start â€” real Guff Sansar community
+                      // features surfaced as info rows (no fake data, no
+                      // games); community names below come from the backend.
+                      _infoRow(
+                        context,
+                        icon: Icon(Icons.explore_outlined, color: muted, size: 24),
+                        label: 'Discover communities',
+                        subtitle: 'Browse communities on Guff Sansar',
+                      ),
+                      _infoRow(
+                        context,
+                        icon: Icon(Icons.add_circle_outline, color: muted, size: 24),
+                        label: 'Start community',
+                        subtitle: 'Create a community on Guff Sansar',
+                      ),
+                      // Popular communities from `GET /api/communities`.
                       const Padding(
-                        padding: EdgeInsets.fromLTRB(18, 2, 18, 2),
+                        padding: EdgeInsets.fromLTRB(18, 8, 18, 2),
                         child: Text(
                           'Viral now',
                           style: TextStyle(color: AppTheme.accent, fontSize: 11, fontWeight: FontWeight.w700),
@@ -276,11 +265,24 @@ class _AppDrawerState extends State<AppDrawer> {
                         _DrawerItem(
                           icon: const Icon(Icons.local_fire_department, color: AppTheme.accent, size: 21),
                           label: 'r/$name',
-                          onTap: () {
-                            Navigator.pop(context);
-                            widget.onCommunity(name);
-                          },
+                          onTap: () => _openCommunity(context, name),
                         ),
+                      // Recently visited communities (this session).
+                      if (_recentlyVisited.isNotEmpty) ...[
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(18, 8, 18, 2),
+                          child: Text(
+                            'Recently visited',
+                            style: TextStyle(color: AppTheme.accent, fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        for (final name in _recentlyVisited.take(4))
+                          _DrawerItem(
+                            icon: Icon(Icons.history, color: muted, size: 21),
+                            label: 'r/$name',
+                            onTap: () => _openCommunity(context, name),
+                          ),
+                      ],
                       _infoRow(
                         context,
                         icon: Icon(Icons.dynamic_feed_outlined, color: muted, size: 24),
@@ -431,3 +433,5 @@ class _DrawerItem extends StatelessWidget {
     );
   }
 }
+
+

@@ -17,7 +17,7 @@ import 'token_store.dart';
 /// requests *only* when this header identifies the app — a browser page
 /// cannot forge a custom header across origins, so this stands in for the
 /// preflight protection the web client gets from CORS.
-const String appPackageName = 'com.example.flutter_application_1';
+const String appPackageName = 'np.guffsansar.com';
 
 /// Wrapper for a non-2xx response, carrying the server's own message.
 class ApiException implements Exception {
@@ -208,6 +208,10 @@ class ApiService {
   // ── Auth endpoints ─────────────────────────────────────────────────────
 
   /// Returns the raw response so callers can branch on `requires2FA`.
+  ///
+  /// When the account has authenticator 2FA enabled, no session is issued:
+  /// the response is `{status:'ok', requires2FA: true, challenge}` and the
+  /// caller must finish with [twoFactorVerify] using `challenge`.
   Future<Map<String, dynamic>> login({
     required String email,
     required String password,
@@ -218,7 +222,10 @@ class ApiService {
         '/api/auth/login',
         data: {'email': email.trim(), 'password': password},
       );
-      return _acceptSession(res.data);
+      final map = _asMap(res.data);
+      // No `user`/`token` in the 2FA branch — don't touch local session.
+      if (map['requires2FA'] == true) return map;
+      return _acceptSession(map);
     } on DioException catch (e) {
       throw _toApiException(e);
     }
@@ -263,25 +270,122 @@ class ApiService {
     }
   }
 
-  Future<void> resendOtp({required String email}) async {
+  // ── Two-factor authentication (authenticator app / TOTP) ───────────────
+  //
+  // Server side: `POST /api/auth/2fa/{setup,enable,disable,verify}`.
+  // The 6-digit code is RFC 6238 TOTP (SHA-1, 30s period, ±1 step skew);
+  // backup codes are single-use and burn on success.
+
+  /// Whether the signed-in user has authenticator 2FA enabled
+  /// (`totpEnabled` in the backend's `publicUser`).
+  bool get twoFactorEnabled => user?['totpEnabled'] == true;
+
+  /// `POST /api/auth/2fa/setup`. Stores an encrypted PENDING secret
+  /// server-side; nothing is enforced until [twoFactorEnable] confirms a
+  /// live code. Returns `{manualKey, otpauthUrl, qrDataUrl}` — `qrDataUrl`
+  /// is a `data:image/png;base64,…` QR of `otpauthUrl`, `manualKey` the
+  /// base32 secret for manual entry. Requires a session + server
+  /// `TOTP_ENC_KEY` (else 500 "not configured").
+  Future<Map<String, dynamic>> twoFactorSetup() async {
     await init();
     try {
-      await _dio.post<dynamic>(
-        '/api/auth/resend-otp',
-        data: {'email': email.trim()},
-      );
+      final res = await _dio.post<dynamic>('/api/auth/2fa/setup');
+      return _asMap(res.data);
     } on DioException catch (e) {
       throw _toApiException(e);
     }
   }
 
-  /// Emails a password-reset link. Always generic-ok server-side
-  /// (no account enumeration), so this rarely throws.
-  Future<void> forgot({required String email}) async {
+  /// `POST /api/auth/2fa/enable` with a live 6-digit `token`. Enables 2FA
+  /// and returns the 10 single-use backup codes (shown ONCE; hashed at
+  /// rest server-side). Server kills other sessions (`tokenVersion` bump)
+  /// and re-issues THIS session — we keep the fresh Bearer token + cookies
+  /// and mark `totpEnabled` locally.
+  Future<List<String>> twoFactorEnable({required String token}) async {
+    await init();
+    try {
+      final res = await _dio.post<dynamic>(
+        '/api/auth/2fa/enable',
+        data: {'token': token.trim()},
+      );
+      _acceptSession(res.data);
+      _setLocalTwoFactor(true);
+      await _refreshMeQuietly();
+      final raw = _asMap(res.data)['backupCodes'];
+      if (raw is! List) return const <String>[];
+      return [for (final c in raw) c.toString()];
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
+
+  /// `POST /api/auth/2fa/disable`. Prove with a live authenticator `token`
+  /// OR the account `password` (Google-only accounts have no password, so
+  /// the code path is their way out). Server kills other sessions and
+  /// re-issues THIS session; we keep the fresh Bearer token.
+  Future<void> twoFactorDisable({String? token, String? password}) async {
+    await init();
+    final data = <String, dynamic>{};
+    if (token != null && token.trim().isNotEmpty) data['token'] = token.trim();
+    if (password != null && password.isNotEmpty) data['password'] = password;
+    try {
+      final res = await _dio.post<dynamic>('/api/auth/2fa/disable', data: data);
+      _acceptSession(res.data);
+      _setLocalTwoFactor(false);
+      await _refreshMeQuietly();
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
+
+  /// `POST /api/auth/2fa/verify`. Finish a 2FA login: trade the 5-minute
+  /// single-use `challenge` + live 6-digit `token` OR an unused
+  /// `backupCode` (single-use, burns on success) for a full session.
+  /// No session is required before this call; on success one is issued
+  /// (`token` + cookies) and `user` is set. On `401` the message says why
+  /// (`Invalid code…`, `Invalid backup code`, `Challenge expired…`).
+  Future<Map<String, dynamic>> twoFactorVerify({
+    required String challenge,
+    String? token,
+    String? backupCode,
+  }) async {
+    await init();
+    final data = <String, dynamic>{'challenge': challenge};
+    final code = token?.trim() ?? '';
+    final backup = backupCode?.trim() ?? '';
+    if (code.isNotEmpty) {
+      data['token'] = code;
+    } else if (backup.isNotEmpty) {
+      data['backupCode'] = backup;
+    }
+    try {
+      final res = await _dio.post<dynamic>('/api/auth/2fa/verify', data: data);
+      return _acceptSession(res.data);
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
+
+  void _setLocalTwoFactor(bool enabled) {
+    final u = user;
+    if (u != null) user = {...u, 'totpEnabled': enabled};
+  }
+
+  /// Best-effort reconcile with `/api/auth/me` after a server-side change;
+  /// the local flag is already updated, so failure here is harmless.
+  Future<void> _refreshMeQuietly() async {
+    try {
+      await refreshMe();
+    } catch (_) {
+      /* local flag already set; next /me refresh reconciles */
+    }
+  }
+
+  Future<void> resendOtp({required String email}) async {
     await init();
     try {
       await _dio.post<dynamic>(
-        '/api/auth/forgot',
+        '/api/auth/resend-otp',
         data: {'email': email.trim()},
       );
     } on DioException catch (e) {
@@ -836,7 +940,18 @@ class _AuthInterceptor extends Interceptor {
 
     // Refresh only for real sessions: never for the auth flow itself
     // (a 401 from /login means bad credentials, not an expired cookie).
-    final isAuthFlow = path.startsWith('/api/auth/') && !path.endsWith('/me');
+    // EXCEPTION: the session-required 2FA endpoints — a 401 there can mean
+    // an expired access token, not a bad second factor. `/2fa/verify` is
+    // NOT excepted: its 401s are bad codes/challenges and it needs no
+    // session, so retrying it after a refresh would replay a bad code.
+    const session2fa = [
+      '/api/auth/2fa/setup',
+      '/api/auth/2fa/enable',
+      '/api/auth/2fa/disable',
+    ];
+    final isAuthFlow = path.startsWith('/api/auth/') &&
+        !path.endsWith('/me') &&
+        !session2fa.contains(path);
     final canRefresh =
         err.response?.statusCode == 401 && !alreadyRetried && !isAuthFlow;
 

@@ -13,7 +13,9 @@ TextSpan boldText(String text, TextStyle base) {
       TextSpan(
         text: parts[i],
         style: i.isOdd
-            ? base.copyWith(fontWeight: FontWeight.w700, color: Colors.white)
+            // Keep the base color (theme-adaptive); only add weight. Forcing
+            // Colors.white made `**bold**` invisible on light backgrounds.
+            ? base.copyWith(fontWeight: FontWeight.w700)
             : base,
       ),
     );

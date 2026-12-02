@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../util/app_theme.dart';
+import 'nav_icons.dart';
 
 /// Top bar: hamburger/back button + pill-shaped search field with the orange
 /// logo dot. With a [controller] supplied the field is live; otherwise it
@@ -44,11 +45,9 @@ class AppHeader extends StatelessWidget {
             onPressed: searching ? onBack : () => Scaffold.of(context).openDrawer(),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-            icon: Icon(
-              searching ? Icons.arrow_back : Icons.menu,
-              color: onSurface,
-              size: 26,
-            ),
+            icon: searching
+                ? Icon(Icons.arrow_back, color: onSurface, size: 26)
+                : NavSvgIcon(svg: kHamburgerSvg, size: 26, color: onSurface),
           ),
           const SizedBox(width: 14),
           Expanded(

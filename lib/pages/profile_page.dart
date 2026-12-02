@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/confession.dart';
 import '../services/api_service.dart';
+import '../util/app_theme.dart';
 import '../util/logout.dart';
 import '../widgets/confession_card.dart';
 import '../widgets/profile_skeleton.dart';
@@ -14,10 +15,13 @@ import 'confession_detail_page.dart';
 import 'edit_profile_page.dart';
 import 'settings_page.dart';
 
-/// Profile screen, dark-mode take on the reference layout: the initial
-/// avatar with Edit / Create actions, identity with a level badge,
-/// achievements, four stats, four tabs, feed controls and real posts fetched
-/// from the signed-in account. Pull down to reload; skeletons cover loads.
+/// Profile screen: the initial avatar with Edit / Create actions, identity
+/// with a level badge, achievements, four stats, four tabs, feed controls
+/// and real posts fetched from the signed-in account. Pull down to reload;
+/// skeletons cover loads.
+///
+/// Every color comes from [Theme.of] (never hard-coded black/white) so the
+/// screen renders correctly in BOTH light and dark mode.
 class ProfilePage extends StatefulWidget {
   const ProfilePage({this.onCompose, this.onSearch, super.key});
 
@@ -129,14 +133,15 @@ class _ProfilePageState extends State<ProfilePage> {
 
   void _snack(String message) {
     if (!mounted) return;
+    final scheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: const Color(0xFF1E2530),
+          backgroundColor: scheme.surfaceContainerHighest,
           content: Text(
             message,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: scheme.onSurface, fontSize: 13),
           ),
         ),
       );
@@ -196,13 +201,14 @@ class _ProfilePageState extends State<ProfilePage> {
   void _showAccountSwitcher() {
     final username =
         (ApiService.instance.user?['username'] as String?) ?? 'guff_user';
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.black,
+      backgroundColor: scheme.surface,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: Color(0xFF2A2A2A), width: 1),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: scheme.outlineVariant, width: 1),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -217,7 +223,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3D4654),
+                    color: scheme.outline,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -225,11 +231,11 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Switch account',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: scheme.onSurface,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -243,31 +249,31 @@ class _ProfilePageState extends State<ProfilePage> {
                       minWidth: 36,
                       minHeight: 36,
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close,
-                      color: Color(0xFF8E8E93),
+                      color: scheme.onSurface.withValues(alpha: 0.6),
                       size: 20,
                     ),
                   ),
                 ],
               ),
-              const Text(
+              Text(
                 'Signed in as',
                 style: TextStyle(
-                  color: Color(0xFF8E8E93),
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
-              // Current account, outlined against the black sheet.
+              // Current account, outlined against the sheet.
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
-                  color: Colors.black,
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: const Color(0xFF3D4654),
+                    color: scheme.outline,
                     width: 1.5,
                   ),
                 ),
@@ -283,8 +289,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             _name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: scheme.onSurface,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
@@ -292,8 +298,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           const SizedBox(height: 2),
                           Text(
                             'u/$username',
-                            style: const TextStyle(
-                              color: Color(0xFF8E8E93),
+                            style: TextStyle(
+                              color: scheme.onSurface.withValues(alpha: 0.6),
                               fontSize: 12,
                             ),
                           ),
@@ -301,21 +307,21 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
                           'Current',
                           style: TextStyle(
-                            color: Color(0xFFF26A1B),
+                            color: AppTheme.accent,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: 3),
+                        const SizedBox(height: 3),
                         Icon(
                           Icons.check_circle,
-                          color: Color(0xFFF26A1B),
+                          color: AppTheme.accent,
                           size: 18,
                         ),
                       ],
@@ -324,29 +330,32 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Divider(color: Color(0xFF222831), height: 1, thickness: 1),
+              Divider(color: scheme.outlineVariant, height: 1, thickness: 1),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                leading: const Icon(
+                leading: Icon(
                   Icons.person_add_outlined,
-                  color: Color(0xFFB7BFC9),
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                   size: 22,
                 ),
-                title: const Text(
+                title: Text(
                   'Add account',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: scheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Log in with another account',
-                  style: TextStyle(color: Color(0xFF8E8E93), fontSize: 11),
+                  style: TextStyle(
+                    color: scheme.onSurface.withValues(alpha: 0.6),
+                    fontSize: 11,
+                  ),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_right,
-                  color: Color(0xFF6B7280),
+                  color: scheme.onSurface.withValues(alpha: 0.45),
                   size: 18,
                 ),
                 onTap: () {
@@ -367,9 +376,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _info(String title, String body) {
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF141C2B),
+      backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -382,8 +392,8 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: scheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -391,8 +401,8 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 8),
               Text(
                 body,
-                style: const TextStyle(
-                  color: Color(0xFFB7BFC9),
+                style: TextStyle(
+                  color: scheme.onSurface.withValues(alpha: 0.6),
                   fontSize: 12,
                   height: 1.5,
                 ),
@@ -410,9 +420,10 @@ class _ProfilePageState extends State<ProfilePage> {
       ('new', 'Newest first'),
       ('top', 'Top posts'),
     ];
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF141C2B),
+      backgroundColor: scheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),
@@ -423,10 +434,10 @@ class _ProfilePageState extends State<ProfilePage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Feed options',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: scheme.onSurface,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -438,14 +449,14 @@ class _ProfilePageState extends State<ProfilePage> {
                     option.$2,
                     style: TextStyle(
                       color: _feed == option.$1
-                          ? const Color(0xFFF26A1B)
-                          : Colors.white,
+                          ? AppTheme.accent
+                          : scheme.onSurface,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   trailing: _feed == option.$1
-                      ? const Icon(Icons.check, color: Color(0xFFF26A1B))
+                      ? const Icon(Icons.check, color: AppTheme.accent)
                       : null,
                   onTap: () {
                     setState(() => _feed = option.$1);
@@ -491,6 +502,13 @@ class _ProfilePageState extends State<ProfilePage> {
         ? 'New'
         : '${_monthsSince(created)}mo';
 
+    // Theme-adaptive palette (light + dark); nothing hard-codes black/white.
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = scheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.6);
+    final outline = scheme.outline;
+    final outlineVariant = scheme.outlineVariant;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -510,17 +528,17 @@ class _ProfilePageState extends State<ProfilePage> {
                           _name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: onSurface,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       const SizedBox(width: 3),
-                      const Icon(
+                      Icon(
                         Icons.expand_more,
-                        color: Color(0xFFB7BFC9),
+                        color: muted,
                         size: 20,
                       ),
                     ],
@@ -532,16 +550,16 @@ class _ProfilePageState extends State<ProfilePage> {
                 onPressed: widget.onSearch ?? _openDrawer,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                icon: const Icon(Icons.search, color: Colors.white, size: 23),
+                icon: Icon(Icons.search, color: onSurface, size: 23),
               ),
               IconButton(
                 tooltip: 'Settings',
                 onPressed: _openSettings,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                icon: const Icon(
+                icon: Icon(
                   Icons.settings_outlined,
-                  color: Color(0xFFB7BFC9),
+                  color: muted,
                   size: 23,
                 ),
               ),
@@ -550,9 +568,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 onPressed: _openDrawer,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
-                icon: const Icon(
+                icon: Icon(
                   Icons.more_vert,
-                  color: Color(0xFFB7BFC9),
+                  color: muted,
                   size: 22,
                 ),
               ),
@@ -561,8 +579,8 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         Expanded(
           child: RefreshIndicator(
-            color: const Color(0xFFF26A1B),
-            backgroundColor: const Color(0xFF141C2B),
+            color: AppTheme.accent,
+            backgroundColor: scheme.surface,
             onRefresh: _reload,
             child: _loading
                 ? const ProfileSkeleton()
@@ -605,8 +623,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           children: [
                             Text(
                               _name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: onSurface,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -620,8 +638,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'u/$username',
-                          style: const TextStyle(
-                            color: Color(0xFF8E8E93),
+                          style: TextStyle(
+                            color: muted,
                             fontSize: 13,
                           ),
                         ),
@@ -641,17 +659,17 @@ class _ProfilePageState extends State<ProfilePage> {
                             children: [
                               const _AchievementStack(),
                               const SizedBox(width: 9),
-                              const Text(
+                              Text(
                                 '0 achievements',
                                 style: TextStyle(
-                                  color: Color(0xFFB7BFC9),
+                                  color: muted,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
-                                color: Color(0xFF6B7280),
+                                color: muted,
                                 size: 16,
                               ),
                             ],
@@ -696,10 +714,10 @@ class _ProfilePageState extends State<ProfilePage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Container(
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             border: Border(
                               bottom: BorderSide(
-                                color: Color(0xFF2A2A2A),
+                                color: outlineVariant,
                                 width: 1,
                               ),
                             ),
@@ -726,8 +744,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                             _tabs[i],
                                             style: TextStyle(
                                               color: _tab == i
-                                                  ? Colors.white
-                                                  : const Color(0xFF8E8E93),
+                                                  ? onSurface
+                                                  : muted,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -737,7 +755,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                             height: 3,
                                             decoration: BoxDecoration(
                                               color: _tab == i
-                                                  ? Colors.white
+                                                  ? onSurface
                                                   : Colors.transparent,
                                               borderRadius:
                                                   BorderRadius.circular(2),
@@ -766,23 +784,23 @@ class _ProfilePageState extends State<ProfilePage> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFF3D4654),
+                                color: outline,
                                 width: 1.5,
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.tune,
-                                  color: Color(0xFFB7BFC9),
+                                  color: muted,
                                   size: 17,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Feed Options',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: onSurface,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -804,30 +822,30 @@ class _ProfilePageState extends State<ProfilePage> {
                               vertical: 13,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF141C2B),
+                              color: scheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.visibility_outlined,
-                                  color: Color(0xFFB7BFC9),
+                                  color: muted,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     'Showing all posts',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: onSurface,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_right,
-                                  color: Color(0xFF8E8E93),
+                                  color: muted,
                                   size: 18,
                                 ),
                               ],
@@ -835,8 +853,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                         ),
                       ),
-                      const Divider(
-                        color: Color(0xFF222831),
+                      Divider(
+                        color: outlineVariant,
                         height: 28,
                         thickness: 1,
                       ),
@@ -852,16 +870,16 @@ class _ProfilePageState extends State<ProfilePage> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.wifi_off,
-                                  color: Color(0xFF8E8E93),
+                                  color: muted,
                                   size: 40,
                                 ),
                                 const SizedBox(height: 12),
-                                const Text(
+                                Text(
                                   "Couldn't load your posts",
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: onSurface,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -870,18 +888,18 @@ class _ProfilePageState extends State<ProfilePage> {
                                 Text(
                                   _postsError!,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFF8E8E93),
+                                  style: TextStyle(
+                                    color: muted,
                                     fontSize: 12,
                                   ),
                                 ),
                                 const SizedBox(height: 14),
                                 GestureDetector(
                                   onTap: _loadPosts,
-                                  child: const Text(
+                                  child: Text(
                                     'Try again',
                                     style: TextStyle(
-                                      color: Color(0xFFF26A1B),
+                                      color: AppTheme.accent,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -951,21 +969,22 @@ class _PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 9),
         decoration: BoxDecoration(
-          color: filled ? Colors.white : Colors.transparent,
+          color: filled ? scheme.onSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: filled
               ? null
-              : Border.all(color: const Color(0xFF4A5563), width: 1.5),
+              : Border.all(color: scheme.outline, width: 1.5),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: filled ? Colors.black : Colors.white,
+            color: filled ? scheme.surface : scheme.onSurface,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -1051,7 +1070,10 @@ class _AchievementDot extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.black, width: 2),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.surface,
+            width: 2,
+          ),
         ),
         child: Text(
           label,
@@ -1084,6 +1106,8 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = scheme.onSurface;
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -1096,7 +1120,7 @@ class _Stat extends StatelessWidget {
                 if (fire)
                   const Icon(
                     Icons.local_fire_department,
-                    color: Color(0xFFF26A1B),
+                    color: AppTheme.accent,
                     size: 14,
                   ),
                 Flexible(
@@ -1104,17 +1128,17 @@ class _Stat extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: onSurface,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 if (chevron)
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
-                    color: Color(0xFF6B7280),
+                    color: onSurface.withValues(alpha: 0.45),
                     size: 13,
                   ),
               ],
@@ -1124,7 +1148,7 @@ class _Stat extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.6), fontSize: 11),
             ),
           ],
         ),
@@ -1138,7 +1162,7 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(width: 1, height: 34, color: const Color(0xFF232B38));
+      Container(width: 1, height: 34, color: Theme.of(context).colorScheme.outlineVariant);
 }
 
 /// Empty state below the tabs, with the prominent Create Post button.
@@ -1160,18 +1184,20 @@ class ProfileEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final onSurface = scheme.onSurface;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: const Color(0xFF8E8E93), size: 46),
+            Icon(icon, color: onSurface.withValues(alpha: 0.6), size: 46),
             const SizedBox(height: 14),
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: onSurface,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -1180,7 +1206,7 @@ class ProfileEmptyState extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 13),
+              style: TextStyle(color: onSurface.withValues(alpha: 0.6), fontSize: 13),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 18),
@@ -1192,13 +1218,13 @@ class ProfileEmptyState extends StatelessWidget {
                     vertical: 11,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: onSurface,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Text(
                     actionLabel!,
-                    style: const TextStyle(
-                      color: Colors.black,
+                    style: TextStyle(
+                      color: scheme.surface,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1221,24 +1247,25 @@ class ProfileAbout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          SizedBox(height: 6),
+        children: [
+          const SizedBox(height: 6),
           Text(
             'Bio',
             style: TextStyle(
-              color: Color(0xFF8E8E93),
+              color: scheme.onSurface.withValues(alpha: 0.6),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             'New here — say hi 👋',
-            style: TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+            style: TextStyle(color: scheme.onSurface, fontSize: 14, height: 1.4),
           ),
         ],
       ),

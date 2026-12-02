@@ -94,31 +94,13 @@ class _AuthTextFieldState extends State<AuthTextField> {
               horizontal: 18,
               vertical: 17,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(26),
-              borderSide: const BorderSide(
-                color: Color(0xFF2F2F2F),
-                width: 1.5,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(26),
-              borderSide: const BorderSide(color: accent, width: 1.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(26),
-              borderSide: const BorderSide(
-                color: Color(0xFFF4511E),
-                width: 1.5,
-              ),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(26),
-              borderSide: const BorderSide(
-                color: Color(0xFFF4511E),
-                width: 1.5,
-              ),
-            ),
+            // Reddit-style form: no field outlines; the filled box is enough.
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
             errorStyle: const TextStyle(color: Color(0xFFF4511E), fontSize: 12),
             suffixIcon: widget.obscure
                 ? IconButton(
@@ -140,7 +122,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
   }
 }
 
-/// Full-width primary action button used across the auth screens — white
+/// Full-width primary action button used across the auth screens â€” white
 /// pill with black label, like the web app.
 class AuthButton extends StatelessWidget {
   const AuthButton({
@@ -231,3 +213,5 @@ class AuthError extends StatelessWidget {
     );
   }
 }
+
+

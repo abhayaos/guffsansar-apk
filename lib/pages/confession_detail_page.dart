@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/confession.dart';
 import '../services/api_service.dart';
+import '../util/app_theme.dart';
 import '../util/bold_text.dart';
 import '../util/timeago.dart';
 import '../widgets/lucide_icons.dart';
@@ -276,7 +277,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                 style: TextStyle(color: Theme.of(ctx).colorScheme.onSurface, fontSize: 14),
               ),
               trailing: _commentSort == 0
-                  ? const Icon(Icons.check, color: Color(0xFFF26A1B))
+                  ? const Icon(Icons.check, color: AppTheme.accent)
                   : null,
               onTap: () {
                 setState(() => _commentSort = 0);
@@ -289,7 +290,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                 style: TextStyle(color: Theme.of(ctx).colorScheme.onSurface, fontSize: 14),
               ),
               trailing: _commentSort == 1
-                  ? const Icon(Icons.check, color: Color(0xFFF26A1B))
+                  ? const Icon(Icons.check, color: AppTheme.accent)
                   : null,
               onTap: () {
                 setState(() => _commentSort = 1);
@@ -390,7 +391,10 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
               onSort: _sortComments,
               onMore: _more,
             ),
-            Container(height: 1, color: const Color(0xFF2A2A2A)),
+            Container(
+              height: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             Expanded(child: _buildContent()),
             if (_showEmoji) _EmojiPicker(onPick: _insertEmoji),
             _Composer(
@@ -410,6 +414,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
   }
 
   Widget _buildContent() {
+    final scheme = Theme.of(context).colorScheme;
     // Sort once per rebuild; the list itself is never mutated.
     final comments = List<Comment>.from(_post.comments);
     if (_commentSort == 0) {
@@ -423,7 +428,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
     }
 
     return RefreshIndicator(
-      color: const Color(0xFFF26A1B),
+      color: AppTheme.accent,
       backgroundColor: Theme.of(context).colorScheme.surface,
       // In-app reload of this post (same as the refresh button in the bar).
       onRefresh: () => _refresh(),
@@ -441,7 +446,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                 alignment: Alignment.center,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFF26A1B),
+                  color: AppTheme.accent,
                 ),
                 child: const Text(
                   'r',
@@ -462,8 +467,8 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                       'r/$_community',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: scheme.onSurface,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -479,7 +484,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF8E8E93),
+                              color: AppTheme.gray,
                               fontSize: 11,
                             ),
                           ),
@@ -498,12 +503,10 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: _joined ? const Color(0xFF141C2B) : Colors.white,
+                    color: _joined ? scheme.surfaceContainerHighest : scheme.onSurface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: _joined
-                          ? const Color(0xFF3D4654)
-                          : Colors.transparent,
+                      color: _joined ? scheme.outline : Colors.transparent,
                       width: 1.5,
                     ),
                   ),
@@ -516,20 +519,20 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                           height: 13,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Color(0xFFF26A1B),
+                            color: AppTheme.accent,
                           ),
                         )
                       else if (_joined)
                         const Icon(
                           Icons.check,
-                          color: Color(0xFFF26A1B),
+                          color: AppTheme.accent,
                           size: 14,
                         ),
                       if (!_joining) const SizedBox(width: 5),
                       Text(
                         _joined ? 'Joined' : 'Join',
                         style: TextStyle(
-                          color: _joined ? Colors.white : Colors.black,
+                          color: _joined ? scheme.onSurface : scheme.surface,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -574,13 +577,13 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E2530),
+                      color: scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: Text(
                       '#${tag.toLowerCase()}',
-                      style: const TextStyle(
-                        color: Color(0xFFB7BFC9),
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -599,7 +602,7 @@ class _ConfessionDetailPageState extends State<ConfessionDetailPage> {
             onShare: _share,
           ),
           const SizedBox(height: 18),
-          Container(height: 8, color: const Color(0xFF08090B)),
+          Container(height: 8, color: scheme.surfaceContainerHighest),
           const SizedBox(height: 16),
           if (comments.isEmpty)
             const Padding(
@@ -699,8 +702,9 @@ class _VoteBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = Color(0xFF8E8E93);
-    const up = Color(0xFFF26A1B);
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurface.withValues(alpha: 0.6);
+    const up = AppTheme.accent;
     const down = Color(0xFF7193FF);
     final likeColor = post.liked ? up : muted;
     final dislikeColor = post.disliked ? down : muted;
@@ -708,12 +712,12 @@ class _VoteBar extends StatelessWidget {
         ? up
         : post.disliked
         ? down
-        : Theme.of(context).colorScheme.onSurface;
+        : scheme.onSurface;
     final pillBorder = post.liked
         ? up
         : post.disliked
         ? down
-        : const Color(0xFF3D4654);
+        : scheme.outline;
 
     Widget circular(IconData icon, String tooltip, VoidCallback onTap) {
       return GestureDetector(
@@ -727,9 +731,9 @@ class _VoteBar extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF3D4654), width: 1.5),
+              border: Border.all(color: scheme.outline, width: 1.5),
             ),
-            child: Icon(icon, color: Theme.of(context).colorScheme.onSurface, size: 18),
+            child: Icon(icon, color: scheme.onSurface, size: 18),
           ),
         ),
       );
@@ -768,7 +772,7 @@ class _VoteBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(width: 1, height: 14, color: const Color(0xFF3D4654)),
+              Container(width: 1, height: 14, color: scheme.outline),
               const SizedBox(width: 8),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -793,20 +797,20 @@ class _VoteBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFF3D4654), width: 1.5),
+              border: Border.all(color: scheme.outline, width: 1.5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Tooltip(
+                Tooltip(
                   message: 'Comments',
-                  child: MessageCircleIcon(size: 16, color: Colors.white),
+                  child: MessageCircleIcon(size: 16, color: scheme.onSurface),
                 ),
                 const SizedBox(width: 7),
                 Text(
                   '${post.comments.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -833,7 +837,8 @@ class _CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = Color(0xFF8E8E93);
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurface.withValues(alpha: 0.6);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
@@ -853,27 +858,27 @@ class _CommentTile extends StatelessWidget {
                   children: [
                     Text(
                       comment.displayName,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: scheme.onSurface,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (comment.isAdmin)
-                      const _Badge(label: 'ADMIN', color: Color(0xFFF26A1B))
+                      const _Badge(label: 'ADMIN', color: AppTheme.accent)
                     else if (comment.isAuthor)
-                      const _Badge(label: 'OP', color: Color(0xFFF26A1B)),
+                      const _Badge(label: 'OP', color: AppTheme.accent),
                     Text(
                       timeAgo(comment.createdAt),
-                      style: const TextStyle(color: muted, fontSize: 11),
+                      style: TextStyle(color: muted, fontSize: 11),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   comment.text,
-                  style: const TextStyle(
-                    color: Color(0xFFD7DBE0),
+                  style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 14,
                     height: 1.4,
                   ),
@@ -884,12 +889,12 @@ class _CommentTile extends StatelessWidget {
                   children: [
                     ArrowUpIcon(
                       size: 14,
-                      color: comment.liked ? const Color(0xFFF26A1B) : muted,
+                      color: comment.liked ? AppTheme.accent : muted,
                     ),
                     const SizedBox(width: 5),
                     Text(
                       '${comment.likes}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: muted,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -907,13 +912,13 @@ class _CommentTile extends StatelessWidget {
               width: 30,
               height: 30,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF1E2530),
+                color: scheme.surfaceContainerHighest,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.keyboard_arrow_down,
-                color: Colors.white,
+                color: scheme.onSurface,
                 size: 20,
               ),
             ),
@@ -977,9 +982,9 @@ class _Composer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: const BoxDecoration(
-        color: Colors.black,
-        border: Border(top: BorderSide(color: Color(0xFF2A2A2A), width: 1)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant, width: 1)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -997,8 +1002,8 @@ class _Composer extends StatelessWidget {
                     ? Icons.keyboard_outlined
                     : Icons.emoji_emotions_outlined,
                 color: showEmoji
-                    ? const Color(0xFFF26A1B)
-                    : const Color(0xFF8E8E93),
+                    ? AppTheme.accent
+                    : AppTheme.gray,
                 size: 24,
               ),
             ),
@@ -1013,7 +1018,7 @@ class _Composer extends StatelessWidget {
               padding: EdgeInsets.zero,
               icon: const Icon(
                 Icons.open_in_full,
-                color: Color(0xFF8E8E93),
+                color: AppTheme.gray,
                 size: 21,
               ),
             ),
@@ -1027,11 +1032,11 @@ class _Composer extends StatelessWidget {
               maxLines: 4,
               onTap: onFieldTap,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 14),
-              cursorColor: const Color(0xFFF26A1B),
+              cursorColor: AppTheme.accent,
               decoration: InputDecoration(
                 prefixIcon: const Icon(
                   Icons.add,
-                  color: Color(0xFF8E8E93),
+                  color: AppTheme.gray,
                   size: 20,
                 ),
                 hintText: 'Join the conversation',
@@ -1040,7 +1045,7 @@ class _Composer extends StatelessWidget {
                   fontSize: 14,
                 ),
                 filled: true,
-                fillColor: const Color(0xFF121212),
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -1048,15 +1053,15 @@ class _Composer extends StatelessWidget {
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(
-                    color: Color(0xFF2F2F2F),
+                  borderSide: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                     width: 1.5,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: const BorderSide(
-                    color: Color(0xFFF26A1B),
+                    color: AppTheme.accent,
                     width: 1.5,
                   ),
                 ),
@@ -1072,7 +1077,7 @@ class _Composer extends StatelessWidget {
                     padding: EdgeInsets.all(11),
                     child: CircularProgressIndicator(
                       strokeWidth: 2.4,
-                      color: Color(0xFFF26A1B),
+                      color: AppTheme.accent,
                     ),
                   )
                 : IconButton(
@@ -1081,7 +1086,7 @@ class _Composer extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     icon: const Icon(
                       Icons.send_rounded,
-                      color: Color(0xFFF26A1B),
+                      color: AppTheme.accent,
                       size: 24,
                     ),
                   ),
@@ -1135,12 +1140,13 @@ class _EmojiPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      decoration: const BoxDecoration(
-        color: Color(0xFF141C2B),
-        border: Border(top: BorderSide(color: Color(0xFF2A2A2A), width: 1)),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outlineVariant, width: 1)),
       ),
       child: Wrap(
         spacing: 4,
@@ -1249,6 +1255,7 @@ class _FullCommentPageState extends State<_FullCommentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final community = widget.post.communityName.trim().isEmpty
         ? 'guffsansar'
         : widget.post.communityName.trim();
@@ -1280,13 +1287,13 @@ class _FullCommentPageState extends State<_FullCommentPage> {
                     padding: EdgeInsets.all(6),
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: Color(0xFFF26A1B),
+                      color: AppTheme.accent,
                     ),
                   )
                 : const Text(
                     'Post',
                     style: TextStyle(
-                      color: Color(0xFFF26A1B),
+                      color: AppTheme.accent,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1301,7 +1308,7 @@ class _FullCommentPageState extends State<_FullCommentPage> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: const Color(0xFF141C2B),
+              color: scheme.surfaceContainerHighest,
               child: Row(
                 children: [
                   UserAvatar(name: widget.post.anonymousName, size: 30),
@@ -1314,8 +1321,8 @@ class _FullCommentPageState extends State<_FullCommentPage> {
                           'r/$community',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: scheme.onSurface,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1326,7 +1333,7 @@ class _FullCommentPageState extends State<_FullCommentPage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF8E8E93),
+                            color: AppTheme.gray,
                             fontSize: 11,
                           ),
                         ),
@@ -1344,12 +1351,12 @@ class _FullCommentPageState extends State<_FullCommentPage> {
                 maxLines: null,
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: scheme.onSurface,
                   fontSize: 15,
                   height: 1.5,
                 ),
-                cursorColor: const Color(0xFFF26A1B),
+                cursorColor: AppTheme.accent,
                 decoration: const InputDecoration(
                   hintText: 'Join the conversation',
                   hintStyle: TextStyle(color: Color(0xFF6E6E6E), fontSize: 15),
@@ -1360,10 +1367,10 @@ class _FullCommentPageState extends State<_FullCommentPage> {
             ),
             if (_emoji) _EmojiPicker(onPick: _insertEmoji),
             Container(
-              decoration: const BoxDecoration(
-                color: Colors.black,
+              decoration: BoxDecoration(
+                color: Theme.of(context).scaffoldBackgroundColor,
                 border: Border(
-                  top: BorderSide(color: Color(0xFF2A2A2A), width: 1),
+                  top: BorderSide(color: scheme.outlineVariant, width: 1),
                 ),
               ),
               child: Row(
@@ -1376,8 +1383,8 @@ class _FullCommentPageState extends State<_FullCommentPage> {
                           ? Icons.keyboard_outlined
                           : Icons.emoji_emotions_outlined,
                       color: _emoji
-                          ? const Color(0xFFF26A1B)
-                          : const Color(0xFF8E8E93),
+                          ? AppTheme.accent
+                          : AppTheme.gray,
                       size: 22,
                     ),
                   ),

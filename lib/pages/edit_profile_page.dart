@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/api_service.dart';
+import '../util/app_theme.dart';
 import '../widgets/user_avatar.dart';
 
 /// Result popped back to the caller after a successful save.
@@ -106,14 +107,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final onSurface = scheme.onSurface;
+    final muted = onSurface.withValues(alpha: 0.6);
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        iconTheme: IconThemeData(color: onSurface),
+        title: Text(
           'Edit profile',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(color: onSurface, fontSize: 18, fontWeight: FontWeight.w700),
         ),
       ),
       body: SafeArea(
@@ -130,14 +135,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     _trimmedName.isEmpty ? 'Your name' : _trimmedName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: onSurface, fontSize: 17, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     '@${_usernameLc.isEmpty ? 'username' : _usernameLc}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 13),
+                    style: TextStyle(color: muted, fontSize: 13),
                   ),
                 ],
               ),
@@ -152,14 +157,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 maxLength: 60,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.white, fontSize: 15),
-                decoration: const InputDecoration(
+                style: TextStyle(color: onSurface, fontSize: 15),
+                decoration: InputDecoration(
                   labelText: 'Display name',
                   hintText: 'Your name',
-                  prefixIcon: Icon(Icons.badge_outlined, color: Color(0xFF8E8E93), size: 20),
+                  prefixIcon: Icon(Icons.badge_outlined, color: muted, size: 20),
                   border: InputBorder.none,
-                  counterStyle: TextStyle(color: Color(0xFF8E8E93), fontSize: 11),
-                  labelStyle: TextStyle(color: Color(0xFF8E8E93)),
+                  counterStyle: TextStyle(color: muted, fontSize: 11),
+                  labelStyle: TextStyle(color: muted),
                 ),
               ),
             ),
@@ -176,16 +181,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 textInputAction: TextInputAction.done,
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _canSave ? _save() : null,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(color: onSurface, fontSize: 15),
                 decoration: InputDecoration(
                   labelText: 'Username',
                   hintText: 'cool_alias',
                   prefixText: 'u/',
-                  prefixStyle: const TextStyle(color: Color(0xFF8E8E93), fontSize: 15),
-                  prefixIcon: const Icon(Icons.alternate_email, color: Color(0xFF8E8E93), size: 20),
+                  prefixStyle: TextStyle(color: muted, fontSize: 15),
+                  prefixIcon: Icon(Icons.alternate_email, color: muted, size: 20),
                   border: InputBorder.none,
-                  counterStyle: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11),
-                  labelStyle: const TextStyle(color: Color(0xFF8E8E93)),
+                  counterStyle: TextStyle(color: muted, fontSize: 11),
+                  labelStyle: TextStyle(color: muted),
                   suffixIcon: _usernameValid
                       ? const Icon(Icons.check_circle, color: Color(0xFF3BA55D), size: 20)
                       : null,
@@ -198,15 +203,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4511E).withValues(alpha: 0.12),
+                  color: scheme.error.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFF4511E).withValues(alpha: 0.4)),
+                  border: Border.all(color: scheme.error.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: Color(0xFFF4511E), size: 18),
+                    Icon(Icons.error_outline, color: scheme.error, size: 18),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(_error!, style: const TextStyle(color: Color(0xFFF4511E), fontSize: 12.5))),
+                    Expanded(child: Text(_error!, style: TextStyle(color: scheme.error, fontSize: 12.5))),
                   ],
                 ),
               ),
@@ -220,8 +225,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   child: OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFF3D4654), width: 1.5),
+                      foregroundColor: onSurface,
+                      side: BorderSide(color: scheme.outline, width: 1.5),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
@@ -233,9 +238,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   child: ElevatedButton(
                     onPressed: _canSave ? _save : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF26A1B),
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF3D4654),
+                      backgroundColor: AppTheme.accent,
+                      foregroundColor: scheme.onPrimary,
+                      disabledBackgroundColor: scheme.outline,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       elevation: 0,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -264,19 +269,19 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF141C2B),
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF2A3340)),
       ),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 11.5, fontWeight: FontWeight.w700)),
+          Text(title, style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.6), fontSize: 11.5, fontWeight: FontWeight.w700)),
           if (subtitle != null)
-            Text(subtitle!, style: const TextStyle(color: Color(0xFF5C6672), fontSize: 10.5)),
+            Text(subtitle!, style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.5), fontSize: 10.5)),
           child,
         ],
       ),
